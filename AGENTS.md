@@ -1,83 +1,89 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md — App de portfolio financiero · Fase 1
 
-## Expo has changed — do not trust your training data
+App móvil para ver en un solo portfolio los activos financieros del usuario.
+**Fase 1:** onboarding, registro, login (email y Google), recuperación, sesión y portfolio vacío.
+Tú programas. El usuario decide producto y diseño.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
+## 1. Archivos (lee solo lo que toque)
+| Archivo | Cuándo |
+|---|---|
+| `docs/plan.md` | Al empezar cada sesión: "Punto actual" y su bloque |
+| `docs/specs/NN-*.md` | Solo la del bloque en curso |
+| `docs/diseno.md` | Al hacer UI |
+| `docs/mocks/<pantalla>.png` | Solo la pantalla que toques |
+| `docs/requisitos.md`, `docs/flujo.md` | Si dudas del alcance o la navegación |
 
-1. Run `npx @expo/agent-cli docs:search <query>`.
-2. If the CLI can't find docs for this SDK, use the major version of `expo` in `package.json` to fetch `https://docs.expo.dev/versions/v<major>.0.0/`.
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+No abras `mocks/flujo-completo.png` salvo que `flujo.md` no baste.
+Conflicto: seguridad > spec > mock > requisitos. Avisa; no lo resuelvas en silencio.
+Si falta un dato, pregunta, no inventes, y anota la respuesta en la spec.
 
-## Navigation & Routing
+## 2. Alcance
+- Solo la Fase 1. No prepares código para bancos, inversión ni cripto.
+- Conecta, Tendencias y Perfil: solo "En construcción".
+- Las mejoras se proponen en una línea, no se programan.
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+## 3. Stack
+| Capa | Elección |
+|---|---|
+| Lenguaje | TypeScript `strict` |
+| App | React Native, Expo **SDK 58**, Expo Router; probada con Expo Go en iOS |
+| API | Node.js 24 LTS, Express 5, Zod |
+| Auth | Supabase Auth (email, Google OAuth, PKCE) |
+| BBDD | PostgreSQL en Supabase; migraciones con Supabase CLI |
+| Tests | `jest-expo` (app), `node:test` (API) |
 
-## Expo Services
+Dependencias aprobadas:
+- App: `@supabase/supabase-js`, `expo-secure-store`, `@react-native-async-storage/async-storage`, `aes-js`, `react-native-get-random-values`, `expo-web-browser`, `expo-linking`, `react-native-safe-area-context`, `react-native-svg`, `lucide-react-native`, `expo-video`, `zod`.
+- API: `express`, `@supabase/supabase-js`, `zod`, `helmet`, `cors`, `express-rate-limit`.
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
+- Instala en la app con `npx expo install`. No subas de SDK sin permiso.
+- Solo librerías compatibles con Expo Go; si no, detente y pregunta.
+- Estructura: `app/` (app/, components/, lib/, theme/, assets/), `api/src/` (routes, middleware, services), `supabase/migrations/`, `docs/`.
 
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+## 4. Simplicidad (regla principal)
+- La solución más sencilla que cumpla spec y seguridad.
+- Usa lo que ya dan la plataforma, Expo y Supabase antes de escribir código propio.
+- Sin abstracciones "para el futuro", sin librería de estado global, sin Docker ni microservicios.
+- Si algo crece más de lo esperado, para y propón otra vía.
 
-## Rules
+## 5. Buenas prácticas
+- Componentes y funciones pequeños; código en inglés, textos de UI en español.
+- Sin `any`, código muerto ni `console.log`.
+- Estados de carga y error en todo lo asíncrono; evita dobles envíos.
+- API bajo `/api/v1`; errores `{ error: { code, message } }`.
+- Tests en validación, auth y permisos.
+- Commits pequeños (Conventional Commits) con typecheck, lint y tests en verde.
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
+## 6. UI
+- Idéntica a los mocks: textos, colores, proporciones e iconos. No añadas ni quites nada.
+- Valores solo en `theme/` (ver `diseno.md`, que manda sobre los colores del mock). Componentes compartidos.
+- Los fondos de onboarding y acceso son vídeos del usuario: no diseñes ilustraciones.
+- Adaptable: flexbox, safe areas, scroll y teclado sin tapar campos; `maxFontSizeMultiplier`; zonas táctiles ≥ 44 pt (usa `hitSlop` si el elemento es menor).
+- La barra de estado es la del sistema: no la dibujes.
 
-<!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
-<!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
+## 7. Seguridad (habrá auditoría)
+- Secretos solo en `.env` (ignorado); mantén `.env.example` sin valores.
+- App: solo URL de Supabase, clave *publishable* y URL de la API. La clave *secret* solo en la API.
+- Sesión cifrada en el móvil.
+- La API verifica el JWT; el ID de usuario sale del token.
+- RLS en todas las tablas.
+- Valida toda entrada con Zod; rate limiting, `helmet`, CORS restrictivo.
+- Errores genéricos; nunca reveles si una cuenta existe (salvo disponibilidad de nombre de usuario en el registro).
+- Sin contraseñas, códigos, tokens ni datos personales en logs.
+- HTTPS fuera de la red local de desarrollo.
 
-## Commands
+## 8. Autonomía
+Decide tú: implementación, nombres, estructura interna, tests.
+Pregunta antes: claves y paneles externos, cambios de producto o diseño, dependencias no aprobadas, borrados, cambios en BBDD remota (también por MCP) y cualquier coste.
+Al pedir algo: qué, por qué, pasos y en qué archivo ponerlo. Nunca pidas claves por el chat.
 
-For the operations listed below, use `@expo/agent-cli` in place of the equivalent commands elsewhere in this file or in loaded skills. Use `bunx` instead of `npx` when `bun.lock` is present.
+## 9. Ahorro de tokens
+- Busca antes de abrir; lee solo lo necesario y no releas. Nada de `node_modules`, lockfiles ni builds.
+- Respuestas breves; edita fragmentos, no reescribas archivos; no crees documentación no pedida.
+- Cierre de tarea (máx. 5 líneas): qué cambió, cómo probarlo, qué falta.
 
-- `npx @expo/agent-cli status` — the SDK version, the native directories, whether Expo Go can run the app, and suggested next steps
-- `npx @expo/agent-cli install <pkg>` — install a package at the version this SDK wants, and report what it changes natively. `install --fix` repairs incompatible versions.
-- `npx @expo/agent-cli dev --ios` (or `--android` or `--web`) — get the app onto a device: it prints the plan, then runs it, and builds only when the project needs a build. Add `--plan` to print the steps without running them.
-- If Metro is running when you add a platform-specific file (such as `*.web.ts`) or add, edit, or remove Metro config, run `npx @expo/agent-cli dev:stop` and repeat the original dev or start command before checking the app.
-- `npx @expo/agent-cli smoke --ios` (or `--android`) — the gate before you are done: the dev server bundles, the app is up, and nothing threw. It also saves a screenshot of the app and prints its path; open it to check what the screen shows.
+## 10. Forma de trabajo
+Una tarea de `docs/plan.md` cada vez, siguiendo su leyenda.
 
-For everything else, run `npx @expo/agent-cli help workflow`: the other commands in order, the exit codes, and the `--json` contract. `npx @expo/agent-cli help <command>` gives the options and examples of one command.
-
-## Expo docs
-
-- `npx @expo/agent-cli docs:search <query>` detects the project’s SDK, downloads missing docs, and returns ranked matches with local file paths and line numbers.
-- `npx @expo/agent-cli docs:sync` downloads or refreshes the docs without a search.
-
-Both commands print the docs root and the selected SDK’s API reference directory. Skip other SDKs under `versions/`. Prefer local files over web requests. For `https://docs.expo.dev/<path>.md`, open `<path>.md` under the docs root.
-
-## Devices
-
-Each worktree gets its own device: `dev` and `smoke` create or reuse a simulator or emulator bound to this worktree, and `navigate` and the `runtime:*` commands use that device. Agents in parallel worktrees do not share one.
-Run `npx @expo/agent-cli dev --ios` (or `--android`) before `navigate`, `runtime:reload` or `runtime:stop`, or they refuse with `NO_BOUND_DEVICE` and name the command. Never boot, shut down or delete a simulator named `agent-cli …` yourself, and never kill an emulator instance started with `-read-only`; it may be bound to another worktree.
-
-## Expo skills
-
-For work on Expo apps or Expo Services, start with the `expo-overview` skill. If unavailable, ask the user whether to run `npx @expo/agent-cli agents:setup` to install Expo skills for their user account. Then read any relevant package skills listed below.
-
-<!-- BEGIN EXPO PACKAGE SKILLS -->
-
-## Package skills
-
-No package skills are available.
-
-Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.
-
-<!-- END EXPO PACKAGE SKILLS -->
-
-Commands end with a `Suggested next:` section — suggested follow-up commands, not required steps. Run one only when it serves your current goal.
-
-## Feedback
-
-If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or gives incorrect guidance, offer to send feedback with `npx @expo/agent-cli feedback`.
-
-Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
-
-<!-- END EXPO AGENT CLI MANAGED BLOCK -->
+## Comandos
+(Completar en la tarea T1.7.)
