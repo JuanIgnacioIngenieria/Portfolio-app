@@ -27,7 +27,7 @@ Onboarding y pantallas de acceso usan de fondo un vídeo que entrega el usuario.
 
 - `expo-video`, a pantalla completa (`cover`), en bucle, sin sonido ni controles.
 - Mientras carga o si falla: color `bg`.
-- Archivos en `app/assets/video/`: `onboarding-1.mp4`, `-2`, `-3` y `acceso.mp4` (login, registro, recuperar, verificar y nueva contraseña).
+- Archivos en `mobile/assets/video/`: `onboarding-1.mp4`, `-2`, `-3` y `acceso.mp4` (login, registro, recuperar, verificar y nueva contraseña).
 - Un solo componente `VideoBackground`. Sin el archivo, usa solo `bg`.
 
 ## Tipografía

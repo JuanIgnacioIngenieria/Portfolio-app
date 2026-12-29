@@ -1,6 +1,6 @@
 # Plan · Fase 1: acceso y sesión
 
-**Punto actual:** T1.1
+**Punto actual:** T2.1
 
 ## Leyenda
 
@@ -17,17 +17,16 @@
 ## [ ] Bloque 1 · Base — [spec](specs/01-base.md)
 
 - [x] T1.1 (USER) Instalar Node y Expo Go
-- [ ] T1.2 (USER) Indicar modelo de iPhone
-- [ ] T1.3 Revisar creacion de proyecto Expo SDK 58 en app/
-- [x] T1.4 (USER) Abrir la app vacía en el iPhone
-- [ ] T1.5 Crear API Express con /health
-- [ ] T1.6 Llamar a /health desde el iPhone
-- [ ] T1.7 Lint, typecheck, tests, .env.example y Comandos en AGENTS.md
-- [ ] T1.8 theme/ y helper s()
+- [x] T1.2 Revisar creacion de proyecto Expo SDK 58 en mobile/
+- [x] T1.3 (USER) Abrir la app vacía en el iPhone
+- [x] T1.4 Crear API Express con /health
+- [!] T1.5 Llamar a /health desde el iPhone (bloqueada: el iPhone no alcanza la API local aunque responde en el ordenador; pendiente revisar red/firewall)
+- [x] T1.6 Lint, typecheck, tests, .env.example y Comandos en AGENTS.md
+- [x] T1.7 theme/ y helper s()
 
 ## [ ] Bloque 2 · Onboarding — [spec](specs/02-onboarding.md)
 
-- [ ] T2.1 (USER) Poner los vídeos en app/assets/video/ (mientras, solo color bg)
+- [ ] T2.1 (USER) Poner los vídeos en mobile/assets/video/ (mientras, solo color bg)
 - [ ] T2.2 Componente VideoBackground y maquetar pantalla 1
 - [ ] T2.3 Componente común y pantallas 2 y 3
 - [ ] T2.4 Deslizamiento, puntos y botón
