@@ -38,7 +38,7 @@ Dependencias aprobadas:
 
 - Instala en la app con `npx expo install`. No subas de SDK sin permiso.
 - Solo librerías compatibles con Expo Go; si no, detente y pregunta.
-- Estructura: `app/` (app/, components/, lib/, theme/, assets/), `api/src/` (routes, middleware, services), `supabase/migrations/`, `docs/`.
+- Estructura: `mobile/` (`src/app/`, `src/components/`, `src/lib/`, `src/theme/`, `assets/`), `api/src/` (routes, middleware, services), `supabase/migrations/`, `docs/`.
 
 ## 4. Simplicidad (regla principal)
 - La solución más sencilla que cumpla spec y seguridad.
@@ -86,4 +86,5 @@ Al pedir algo: qué, por qué, pasos y en qué archivo ponerlo. Nunca pidas clav
 Una tarea de `docs/plan.md` cada vez, siguiendo su leyenda.
 
 ## Comandos
-(Completar en la tarea T1.7.)
+- App: `cd mobile`, `npm install`, `npm run typecheck`, `npm test`, `npm run lint`, `npm start`.
+- API: `cd api`, `npm install`, `npm run typecheck`, `npm test`, `npm start`.

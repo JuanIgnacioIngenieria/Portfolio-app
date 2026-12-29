@@ -1,7 +1,7 @@
 # Bloque 1 · Base del proyecto
 **Requisitos:** RNF-05 · **Mocks:** —
 
-- Proyecto Expo SDK 58 en `app/` con Expo Router; API Express en `api/`; carpeta `supabase/`.
+- Proyecto Expo SDK 58 en `mobile/` con Expo Router; API Express en `api/`; carpeta `supabase/`.
 - `GET /api/v1/health` → `{ "ok": true }`.
 - `theme/` con los tokens de `diseno.md` y el helper `s()`.
 - Variables: app `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EXPO_PUBLIC_API_URL`; API `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `PORT`.
