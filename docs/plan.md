@@ -1,6 +1,6 @@
 # Plan · Fase 1: acceso y sesión
 
-**Punto actual:** T5.4
+**Punto actual:** T6.5
 
 ## Leyenda
 
@@ -57,22 +57,22 @@
 - [x] T4.5 Errores, cuenta sin verificar y tests
 - [x] T4.6 (USER) Probar
 
-## [~] Bloque 5 · Recuperación — [spec](specs/05-recuperacion.md)
+## [x] Bloque 5 · Recuperación — [spec](specs/05-recuperacion.md)
 
-- [?] T5.1 Maquetar Recuperar (falta T5.6)
-- [?] T5.2 Enviar enlace (falta T5.6)
-- [?] T5.3 Deep link auth/reset (requiere exps://** en las Redirect URLs de Supabase; falta T5.6)
-- [ ] T5.4 (USER) Aprobar pantalla Nueva contraseña
-- [?] T5.5 Guardar contraseña (falta T5.6)
-- [ ] T5.6 (USER) Probar el ciclo completo
+- [x] T5.1 Maquetar Recuperar
+- [x] T5.2 Enviar enlace
+- [x] T5.3 Deep link auth/reset (requiere exps://** en las Redirect URLs de Supabase)
+- [x] T5.4 (USER) Aprobar pantalla Nueva contraseña
+- [x] T5.5 Guardar contraseña
+- [x] T5.6 (USER) Probar el ciclo completo
 
-## [ ] Bloque 6 · Google — [spec](specs/06-google.md)
+## [~] Bloque 6 · Google — [spec](specs/06-google.md)
 
-- [ ] T6.1 (USER) Crear cliente OAuth y activarlo en Supabase
-- [ ] T6.2 Flujo OAuth y vuelta a la app
-- [ ] T6.3 Cancelación y errores
-- [ ] T6.4 Comprobar perfil y duplicados
-- [ ] T6.5 (USER) Probar en iPhone
+- [x] T6.1 (USER) Crear cliente OAuth y activarlo en Supabase
+- [x] T6.2 Flujo OAuth y vuelta a la app
+- [?] T6.3 Cancelación, errores y login sin cuenta (falta T6.5)
+- [?] T6.4 Comprobar perfil y duplicados (perfil de Google correcto; falta entrar con Google en una cuenta con contraseña)
+- [~] T6.5 (USER) Probar en iPhone
 
 ## [ ] Bloque 7 · Sesión — [spec](specs/07-sesion.md)
 

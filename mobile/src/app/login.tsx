@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AccessScreen } from '@/components/AccessScreen';
 import { Button } from '@/components/Button';
 import { ErrorText } from '@/components/ErrorText';
-import { GoogleLogo } from '@/components/GoogleLogo';
+import { GoogleButton } from '@/components/GoogleButton';
 import { TextField } from '@/components/TextField';
 import { signIn } from '@/lib/auth';
 import { colors, s, spacing, typography } from '@/theme';
@@ -89,13 +89,7 @@ export default function LoginScreen() {
           style={styles.action}
           variant="accent"
         />
-        <Button
-          disabled
-          icon={<GoogleLogo size={s(28)} />}
-          label={'Continuar\ncon Google'}
-          style={styles.action}
-          variant="secondary"
-        />
+        <GoogleButton disabled={isSubmitting} intent="login" onError={setError} />
       </View>
     </AccessScreen>
   );

@@ -2,9 +2,11 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { sendError } from '../middleware/errors.js';
+import type { GoogleLoginResult } from '../services/google.js';
 import type { LoginResult } from '../services/login.js';
 
 export type AuthDependencies = {
+  checkGoogleLogin: (accessToken: string) => Promise<GoogleLoginResult>;
   isUsernameAvailable: (username: string) => Promise<boolean>;
   loginWithUsername: (username: string, password: string) => Promise<LoginResult>;
 };
@@ -31,7 +33,11 @@ function createLimiter(limit: number, windowMs: number) {
   });
 }
 
-export function createAuthRouter({ isUsernameAvailable, loginWithUsername }: AuthDependencies) {
+export function createAuthRouter({
+  checkGoogleLogin,
+  isUsernameAvailable,
+  loginWithUsername,
+}: AuthDependencies) {
   const router = Router();
 
   router.post('/username-available', createLimiter(20, 60_000), async (request, response) => {
@@ -54,6 +60,17 @@ export function createAuthRouter({ isUsernameAvailable, loginWithUsername }: Aut
       return;
     }
     response.set('Cache-Control', 'no-store').json(result);
+  });
+
+  router.post('/google-login', createLimiter(20, 60_000), async (request, response) => {
+    const accessToken = request.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
+    const result = accessToken ? await checkGoogleLogin(accessToken) : 'invalid_token';
+
+    if (result === 'invalid_token') {
+      sendError(response, 401, 'UNAUTHORIZED', 'Inicia sesión de nuevo.');
+      return;
+    }
+    response.json({ registered: result === 'registered' });
   });
 
   return router;

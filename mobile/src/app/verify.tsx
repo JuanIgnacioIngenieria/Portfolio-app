@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowRight, Mail } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { AccessScreen } from '@/components/AccessScreen';
 import { Button } from '@/components/Button';
 import { LinkButton } from '@/components/LinkButton';
 import { TextField } from '@/components/TextField';
 import { resendEmailCode, verifyEmailCode } from '@/lib/auth';
-import { colors, s } from '@/theme';
+import { colors, s, typography } from '@/theme';
 
 const CODE_LENGTH = 6;
 const RESEND_WAIT_SECONDS = 60;
@@ -85,7 +85,18 @@ export default function VerifyScreen() {
         disabled={secondsLeft > 0 || isBusy}
         label={secondsLeft > 0 ? `Reenviar código (${secondsLeft} s)` : 'Reenviar código'}
         onPress={handleResend}
+        style={styles.resend}
       />
+      <Pressable
+        accessibilityRole="link"
+        hitSlop={s(8)}
+        onPress={() => router.dismissTo('/login')}
+        style={styles.help}>
+        <Text maxFontSizeMultiplier={1.25} style={styles.helpText}>
+          {'¿No te llega el código?\nSi ya tienes cuenta, '}
+          <Text style={styles.helpLink}>inicia sesión</Text>.
+        </Text>
+      </Pressable>
     </AccessScreen>
   );
 }
@@ -93,5 +104,21 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   verify: {
     marginTop: s(33),
+  },
+  resend: {
+    marginBottom: s(28),
+  },
+  help: {
+    alignSelf: 'center',
+    marginBottom: s(28),
+  },
+  helpText: {
+    color: colors.ink,
+    fontFamily: typography.bodyFont,
+    fontSize: typography.forgotLink,
+    textAlign: 'center',
+  },
+  helpLink: {
+    color: colors.coral,
   },
 });

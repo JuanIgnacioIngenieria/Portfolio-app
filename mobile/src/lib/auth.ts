@@ -1,6 +1,12 @@
 import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 
-import { ApiError, isUsernameAvailable, loginWithUsername } from '@/lib/api';
+import {
+  ApiError,
+  confirmGoogleLogin,
+  isUsernameAvailable,
+  loginWithUsername,
+} from '@/lib/api';
 import { emailSchema, type Registration, type RegistrationErrors } from '@/lib/registration';
 import { supabase } from '@/lib/supabase';
 
@@ -8,6 +14,7 @@ const GENERIC_ERROR = 'No hemos podido completar la operación. Inténtalo de nu
 const RATE_LIMIT_ERROR = 'Demasiados intentos. Espera un momento y vuelve a probar.';
 
 const CREDENTIALS_ERROR = 'Usuario o contraseña incorrectos.';
+const NO_GOOGLE_ACCOUNT_ERROR = 'No se ha encontrado ningún usuario con este correo.';
 
 type AuthError = { code?: string; status?: number };
 
@@ -122,6 +129,61 @@ export async function signIn(rawIdentifier: string, password: string): Promise<S
       status: 'error',
       message: error instanceof ApiError ? toMessage(error) : GENERIC_ERROR,
     };
+  }
+}
+
+type GoogleResult =
+  | { status: 'signed_in' }
+  | { status: 'cancelled' }
+  | { status: 'error'; message: string };
+
+async function isExistingAccount(accessToken: string) {
+  let isRegistered = false;
+  try {
+    isRegistered = await confirmGoogleLogin(accessToken);
+    return isRegistered;
+  } finally {
+    if (!isRegistered) {
+      await supabase.auth.signOut({ scope: 'local' });
+    }
+  }
+}
+
+/** Only the sign-up screen may create accounts. */
+export async function continueWithGoogle(intent: 'login' | 'register'): Promise<GoogleResult> {
+  const failure: GoogleResult = { status: 'error', message: GENERIC_ERROR };
+  try {
+    const redirectTo = Linking.createURL('auth/callback');
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true },
+    });
+    if (error || !data.url) {
+      return failure;
+    }
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== 'success') {
+      return { status: 'cancelled' };
+    }
+    const params = new URL(result.url).searchParams;
+    if (params.get('error') === 'access_denied') {
+      return { status: 'cancelled' };
+    }
+    const code = params.get('code');
+    if (!code) {
+      return failure;
+    }
+    const exchange = await supabase.auth.exchangeCodeForSession(code);
+    if (exchange.error) {
+      return failure;
+    }
+    if (intent === 'login' && !(await isExistingAccount(exchange.data.session.access_token))) {
+      return { status: 'error', message: NO_GOOGLE_ACCOUNT_ERROR };
+    }
+    return { status: 'signed_in' };
+  } catch {
+    return failure;
   }
 }
 

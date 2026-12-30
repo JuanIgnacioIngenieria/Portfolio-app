@@ -1,5 +1,8 @@
-import { ApiError, isUsernameAvailable, loginWithUsername } from '@/lib/api';
+import { openAuthSessionAsync } from 'expo-web-browser';
+
+import { ApiError, confirmGoogleLogin, isUsernameAvailable, loginWithUsername } from '@/lib/api';
 import {
+  continueWithGoogle,
   openRecoveryLink,
   registerAccount,
   resendEmailCode,
@@ -13,8 +16,10 @@ import { supabase } from '@/lib/supabase';
 jest.mock('expo-linking', () => ({
   createURL: (path: string) => `exp://127.0.0.1:8081/--/${path}`,
 }));
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual('@/lib/api'),
+  confirmGoogleLogin: jest.fn(),
   isUsernameAvailable: jest.fn(),
   loginWithUsername: jest.fn(),
 }));
@@ -25,6 +30,7 @@ jest.mock('@/lib/supabase', () => ({
       resend: jest.fn(),
       resetPasswordForEmail: jest.fn(),
       setSession: jest.fn(),
+      signInWithOAuth: jest.fn(),
       signInWithPassword: jest.fn(),
       signOut: jest.fn(),
       signUp: jest.fn(),
@@ -39,11 +45,14 @@ const signUp = supabase.auth.signUp as jest.Mock;
 const verifyOtp = supabase.auth.verifyOtp as jest.Mock;
 const resend = supabase.auth.resend as jest.Mock;
 const signInWithPassword = supabase.auth.signInWithPassword as jest.Mock;
+const signInWithOAuth = supabase.auth.signInWithOAuth as jest.Mock;
+const openBrowser = openAuthSessionAsync as jest.Mock;
 const setSession = supabase.auth.setSession as jest.Mock;
 const resetPassword = supabase.auth.resetPasswordForEmail as jest.Mock;
 const exchangeCode = supabase.auth.exchangeCodeForSession as jest.Mock;
 const updateUser = supabase.auth.updateUser as jest.Mock;
 const signOut = supabase.auth.signOut as jest.Mock;
+const confirmGoogle = jest.mocked(confirmGoogleLogin);
 const usernameLogin = jest.mocked(loginWithUsername);
 
 const registration = {
@@ -215,5 +224,86 @@ describe('password recovery', () => {
     updateUser.mockResolvedValueOnce({ error: null });
     expect(await saveNewPassword('secreta456')).toBeNull();
     expect(signOut).toHaveBeenCalledWith();
+  });
+});
+
+describe('continueWithGoogle', () => {
+  const redirectTo = 'exp://127.0.0.1:8081/--/auth/callback';
+  const returnWith = (query: string) =>
+    openBrowser.mockResolvedValue({ type: 'success', url: `${redirectTo}?${query}` });
+
+  beforeEach(() => {
+    signInWithOAuth.mockResolvedValue({ data: { url: 'https://auth.example' }, error: null });
+  });
+
+  it('exchanges the returned code for a session', async () => {
+    returnWith('code=abc');
+    exchangeCode.mockResolvedValue({ error: null });
+
+    expect(await continueWithGoogle('register')).toEqual({ status: 'signed_in' });
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true },
+    });
+    expect(openBrowser).toHaveBeenCalledWith('https://auth.example', redirectTo);
+    expect(exchangeCode).toHaveBeenCalledWith('abc');
+    expect(confirmGoogle).not.toHaveBeenCalled();
+  });
+
+  it('stays silent when the user cancels', async () => {
+    openBrowser.mockResolvedValue({ type: 'cancel' });
+    expect(await continueWithGoogle('register')).toEqual({ status: 'cancelled' });
+
+    returnWith('error=access_denied');
+    expect(await continueWithGoogle('register')).toEqual({ status: 'cancelled' });
+    expect(exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it('reports a generic error for any other failure', async () => {
+    const failure = { status: 'error', message: expect.any(String) };
+
+    returnWith('error=server_error');
+    expect(await continueWithGoogle('register')).toEqual(failure);
+
+    returnWith('code=abc');
+    exchangeCode.mockResolvedValue({ error: { status: 400 } });
+    expect(await continueWithGoogle('register')).toEqual(failure);
+
+    openBrowser.mockRejectedValue(new Error('busy'));
+    expect(await continueWithGoogle('register')).toEqual(failure);
+
+    signInWithOAuth.mockResolvedValue({ data: { url: null }, error: { status: 400 } });
+    expect(await continueWithGoogle('register')).toEqual(failure);
+  });
+
+  describe('from the login screen', () => {
+    beforeEach(() => {
+      returnWith('code=abc');
+      exchangeCode.mockResolvedValue({
+        data: { session: { access_token: 'token' } },
+        error: null,
+      });
+    });
+
+    it('enters with an existing account', async () => {
+      confirmGoogle.mockResolvedValue(true);
+      expect(await continueWithGoogle('login')).toEqual({ status: 'signed_in' });
+      expect(confirmGoogle).toHaveBeenCalledWith('token');
+      expect(signOut).not.toHaveBeenCalled();
+    });
+
+    it('rejects unknown accounts and leaves no session', async () => {
+      confirmGoogle.mockResolvedValue(false);
+      expect(await continueWithGoogle('login')).toMatchObject({
+        message: expect.stringContaining('No se ha encontrado ningún usuario'),
+      });
+      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    });
+
+    it('leaves no session when the check fails', async () => {
+      confirmGoogle.mockRejectedValue(new ApiError(500));
+      expect((await continueWithGoogle('login')).status).toBe('error');
+      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    });
   });
 });

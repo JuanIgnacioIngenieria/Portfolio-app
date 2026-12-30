@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { AccessScreen } from '@/components/AccessScreen';
 import { Button } from '@/components/Button';
 import { ErrorText } from '@/components/ErrorText';
-import { GoogleLogo } from '@/components/GoogleLogo';
+import { GoogleButton } from '@/components/GoogleButton';
 import { TextField } from '@/components/TextField';
 import { registerAccount } from '@/lib/auth';
 import {
@@ -119,13 +119,7 @@ export default function RegisterScreen() {
           onPress={handleSubmit}
           style={styles.action}
         />
-        <Button
-          disabled
-          icon={<GoogleLogo size={s(28)} />}
-          label={'Continuar\ncon Google'}
-          style={styles.action}
-          variant="secondary"
-        />
+        <GoogleButton disabled={isSubmitting} intent="register" onError={setFormError} />
       </View>
     </AccessScreen>
   );
