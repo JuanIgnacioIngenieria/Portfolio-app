@@ -9,6 +9,7 @@ import {
   saveNewPassword,
   sendRecoveryLink,
   signIn,
+  signOut as closeSession,
   verifyEmailCode,
 } from '@/lib/auth';
 import { clearPendingSession, pendingAuth, supabase } from '@/lib/supabase';
@@ -318,5 +319,16 @@ describe('continueWithGoogle', () => {
       expect(pendingSignOut).toHaveBeenCalledWith({ scope: 'local' });
       expect(setSession).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('signOut', () => {
+  it('closes only this session and reports failures', async () => {
+    signOut.mockResolvedValueOnce({ error: null });
+    expect(await closeSession()).toBeNull();
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+
+    signOut.mockResolvedValueOnce({ error: { status: 500 } });
+    expect(await closeSession()).toEqual(expect.any(String));
   });
 });

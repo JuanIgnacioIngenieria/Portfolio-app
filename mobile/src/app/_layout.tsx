@@ -43,7 +43,7 @@ export default function RootLayout() {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      {!isSignedIn && <VideoBackground onReady={() => setIsVideoReady(true)} />}
+      <VideoBackground isPaused={isSignedIn === true} onReady={() => setIsVideoReady(true)} />
       {isAppReady && (
         <ThemeProvider value={transparentTheme}>
           <Stack screenOptions={{ animation: 'fade', headerShown: false }}>
@@ -54,8 +54,9 @@ export default function RootLayout() {
               <Stack.Screen name="verify" />
               <Stack.Screen name="recover" />
             </Stack.Protected>
-            <Stack.Protected guard={isSignedIn} redirectTo="index">
+            <Stack.Protected guard={isSignedIn} redirectTo="login">
               <Stack.Screen name="portfolio" />
+              <Stack.Screen name="under-construction" />
             </Stack.Protected>
             <Stack.Screen name="auth/reset" />
           </Stack>

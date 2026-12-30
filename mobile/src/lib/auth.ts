@@ -243,3 +243,13 @@ export async function saveNewPassword(password: string) {
     return GENERIC_ERROR;
   }
 }
+
+/** Returns null on success, or the message to show. */
+export async function signOut() {
+  try {
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    return error ? toMessage(error) : null;
+  } catch {
+    return GENERIC_ERROR;
+  }
+}

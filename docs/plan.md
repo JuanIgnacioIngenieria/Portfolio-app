@@ -1,6 +1,6 @@
 # Plan · Fase 1: acceso y sesión
 
-**Punto actual:** T7.6
+**Punto actual:** Fase 1 terminada (2026-12-30). Siguiente: detallar la Fase 2
 
 ## Leyenda
 
@@ -74,30 +74,30 @@
 - [x] T6.4 Comprobar perfil y duplicados
 - [x] T6.5 (USER) Probar en iPhone
 
-## [~] Bloque 7 · Sesión — [spec](specs/07-sesion.md)
+## [x] Bloque 7 · Sesión — [spec](specs/07-sesion.md)
 
-- [?] T7.1 Almacenamiento cifrado (adelantada: el enlace de recuperación la necesita; falta T7.6)
-- [?] T7.2 Proveedor de sesión y carga (falta T7.6)
-- [?] T7.3 Rutas según sesión (falta T7.6)
-- [?] T7.4 Refresco y sesión caducada (falta T7.6)
-- [?] T7.5 Middleware JWT y /me con tests (falta T7.6)
-- [ ] T7.6 (USER) Probar cerrar y abrir
+- [x] T7.1 Almacenamiento cifrado
+- [x] T7.2 Proveedor de sesión y carga
+- [x] T7.3 Rutas según sesión
+- [x] T7.4 Refresco y sesión caducada
+- [x] T7.5 Middleware JWT y /me con tests
+- [x] T7.6 (USER) Probar cerrar y abrir
 
-## [ ] Bloque 8 · Portfolio vacío — [spec](specs/08-portfolio-vacio.md)
+## [x] Bloque 8 · Portfolio vacío — [spec](specs/08-portfolio-vacio.md)
 
-- [ ] T8.1 Maquetar cabecera y anillo
-- [ ] T8.2 Barra inferior
-- [ ] T8.3 En construcción
-- [ ] T8.4 Cerrar sesión de desarrollo
-- [ ] T8.5 (USER) Validar
+- [x] T8.1 Maquetar cabecera y anillo
+- [x] T8.2 Barra inferior
+- [x] T8.3 En construcción
+- [x] T8.4 Cerrar sesión de desarrollo
+- [x] T8.5 (USER) Validar
 
-## [ ] Bloque 9 · Cierre de fase
+## [x] Bloque 9 · Cierre de fase
 
-- [ ] T9.1 Revisar AGENTS.md §7 en todo el código
-- [ ] T9.2 Test de acceso entre dos usuarios y revisión de logs
-- [ ] T9.3 npm audit
-- [ ] T9.4 (USER) Recorrer docs/flujo.md en el iPhone
-- [ ] T9.5 (USER) Dar la Fase 1 por cerrada
+- [x] T9.1 Revisar AGENTS.md §7 en todo el código
+- [x] T9.2 Test de acceso entre dos usuarios (pasado en Supabase) y revisión de logs
+- [x] T9.3 npm audit (API: 0; app: 29 en dependencias indirectas de Expo, Jest y SVG, sin arreglo compatible con SDK 58; revisar al subir de SDK)
+- [x] T9.4 (USER) Recorrer docs/flujo.md en el iPhone
+- [x] T9.5 (USER) Dar la Fase 1 por cerrada
 
 ## Fases siguientes (se detallarán al llegar)
 

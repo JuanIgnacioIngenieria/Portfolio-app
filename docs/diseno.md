@@ -20,6 +20,7 @@ Estos valores mandan sobre los que se vean en los mocks.
 | dotOff | #D2CFEC | Puntos inactivos                                                               |
 | green  | #47F878 | Variación (fondo #1D2E36)                                                      |
 | ring   | #343259 | Anillo vacío                                                                   |
+| muted  | #BDBEDA | Importe dentro del anillo                                                      |
 
 ## Fondos en vídeo
 
@@ -28,7 +29,7 @@ Onboarding y pantallas de acceso usan de fondo un vídeo que entrega el usuario.
 - `expo-video`, a pantalla completa (`cover`), en bucle, sin sonido ni controles.
 - Mientras carga o si falla: color `bg`.
 - Archivo único en `mobile/assets/videos/background.mp4`, reutilizado como fondo de onboarding y acceso.
-- Un solo `VideoBackground` en `_layout.tsx`, detrás de todas las pantallas: precargado con la pantalla de inicio, no se reinicia al navegar y se quita al entrar en el portfolio. Las pantallas de acceso son transparentes y cambian con fundido.
+- Un solo `VideoBackground` en `_layout.tsx`, detrás de todas las pantallas: precargado con la pantalla de inicio, no se reinicia al navegar; dentro de la app queda tapado y en pausa, y vuelve al cerrar sesión. Las pantallas de acceso son transparentes y cambian con fundido.
 
 ## Tipografía
 
@@ -52,6 +53,11 @@ Poppins: `Poppins-ExtraBold.ttf` para títulos, `Poppins-Medium.ttf` para textos
 ## Portfolio vacío
 
 Cabecera "Mi Portfolio" + total, botón "Conecta" arriba a la derecha, píldora de variación, anillo, 2 puntos y barra inferior blanca en píldora (pestaña central activa).
+
+- Título 26 ExtraBold; total 38, porcentaje del anillo 28, píldora 15 e importe 16 en Medium; Conecta 14 Bold.
+- Anillo: 184 de diámetro, grosor 34, margen izquierdo 18. Puntos 14, separación 10; inactivo `#46436C`.
+- Barra: alto 55, margen lateral 31, sobre la safe area; pestaña activa 82 × 44.
+- Conecta va sin icono (decisión del usuario). Iconos de maletín y perfil dibujados según el mock (`PortfolioIcons`).
 
 ## Recursos del usuario
 

@@ -22,6 +22,8 @@ export const colors = {
   green: '#47F878',
   greenBackground: '#1D2E36',
   ring: '#343259',
+  darkDotOff: '#46436C',
+  muted: '#BDBEDA',
 } as const;
 
 export const typography = {
@@ -41,6 +43,12 @@ export const typography = {
   link: s(16),
   forgotLink: s(13),
   onboardingButton: s(22),
+  portfolioTitle: s(26),
+  portfolioTotal: s(38),
+  portfolioChange: s(15),
+  connect: s(14),
+  ringPercentage: s(28),
+  ringAmount: s(16),
 } as const;
 
 export const radii = {
