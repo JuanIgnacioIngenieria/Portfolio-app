@@ -3,7 +3,10 @@ import test from 'node:test';
 import { createApp } from '../dist/app.js';
 
 test('GET /api/v1/health returns ok', async () => {
-  const app = createApp();
+  const app = createApp({
+    isUsernameAvailable: async () => true,
+    loginWithUsername: async () => ({ status: 'invalid' }),
+  });
   const server = app.listen(0, '127.0.0.1');
 
   try {

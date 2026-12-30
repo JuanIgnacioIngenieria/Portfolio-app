@@ -23,8 +23,8 @@ RLS: cada usuario lee y actualiza solo su fila. Trigger en `auth.users` que la c
 ## API
 `POST /api/v1/auth/username-available` `{ username }` → `{ available }`. Con rate limit.
 
-## Verificación (pantalla sin mock: textos propuestos, pedir OK)
-Mismo vídeo de fondo y tarjeta que Recuperar. "Verifica tu correo" · "Introduce el código de 6 dígitos que te hemos enviado." · campo · "Verificar" · "Reenviar código" (espera 60 s).
+## Verificación (pantalla sin mock: textos aprobados por el usuario)
+Mismo vídeo de fondo y tarjeta que Recuperar. "Verifica tu correo" · "Introduce el código de 6 dígitos que te hemos enviado." · campo · "Verificar" · "Reenviar código" (espera 60 s) · "¿No te llega el código? Si ya tienes cuenta, inicia sesión." (siempre visible; lleva al login).
 - `signUp` + `verifyOtp({ type: "email" })`; plantilla de correo con `{{ .Token }}`.
 - Un email ya registrado se trata igual que uno nuevo.
 - Requiere SMTP propio configurado en Supabase.
