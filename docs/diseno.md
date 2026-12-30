@@ -27,12 +27,12 @@ Onboarding y pantallas de acceso usan de fondo un vídeo que entrega el usuario.
 
 - `expo-video`, a pantalla completa (`cover`), en bucle, sin sonido ni controles.
 - Mientras carga o si falla: color `bg`.
-- Archivos en `mobile/assets/video/`: `onboarding-1.mp4`, `-2`, `-3` y `acceso.mp4` (login, registro, recuperar, verificar y nueva contraseña).
+- Archivo único en `mobile/assets/videos/background.mp4`, reutilizado como fondo de onboarding y acceso.
 - Un solo componente `VideoBackground`. Sin el archivo, usa solo `bg`.
 
 ## Tipografía
 
-Fuente del sistema (confirmar con el usuario). Títulos en negrita.
+Poppins: `Poppins-ExtraBold.ttf` para títulos, `Poppins-Medium.ttf` para textos y `Poppins-Bold.ttf` para botones.
 
 ## Acceso (login, registro, recuperar, verificar)
 
@@ -45,8 +45,9 @@ Fuente del sistema (confirmar con el usuario). Títulos en negrita.
 ## Onboarding
 
 - Vídeo de fondo visible arriba (~65 % del alto); panel `card` abajo, radio superior 36.
-- Título 30; subtítulo 18; puntos 14 con separación 12.
-- Botón: alto 60, margen 20, radio 20, texto 22, chevron a la derecha.
+- Panel: alto mínimo 285 (crece con letra grande), sin margen lateral. Puntos a 166 y botón a 199 del borde superior del panel; 27 bajo el botón.
+- Título 28 (interlineado 34); subtítulo 18 (interlineado 28); puntos 14 con separación 12. Saltos de línea como en el mock.
+- Botón: alto 60, margen 20, radio 24, texto 22 centrado, chevron a 26 del borde derecho.
 
 ## Portfolio vacío
 
@@ -54,4 +55,4 @@ Cabecera "Mi Portfolio" + total, botón "Conecta" arriba a la derecha, píldora 
 
 ## Recursos del usuario
 
-Los 4 vídeos (MP4 H.264, vertical, sin textos ni barra de estado) y el nombre de la fuente. Logo de Google: el oficial.
+El vídeo `background.mp4` (MP4 H.264, vertical, sin textos ni barra de estado) y el nombre de la fuente. Logo de Google: el oficial.

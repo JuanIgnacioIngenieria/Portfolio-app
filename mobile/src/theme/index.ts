@@ -15,6 +15,7 @@ export const colors = {
   bg: '#0D0E24',
   coral: '#D64E49',
   card: '#F7F6FE',
+  white: '#FFFFFF',
   field: '#EAE8F8',
   ink: '#0D0D45',
   dotOff: '#D2CFEC',
@@ -24,11 +25,15 @@ export const colors = {
 } as const;
 
 export const typography = {
-  onboardingTitle: s(30),
+  bodyFont: 'PoppinsMedium',
+  buttonFont: 'PoppinsBold',
+  titleFont: 'PoppinsExtraBold',
+  onboardingTitle: s(28),
   accessTitle: s(34),
   onboardingSubtitle: s(18),
   accessSubtitle: s(16),
   button: s(18),
+  onboardingButton: s(22),
 } as const;
 
 export const radii = {
@@ -36,7 +41,7 @@ export const radii = {
   panel: s(36),
   field: s(16),
   button: s(16),
-  onboardingButton: s(20),
+  onboardingButton: s(24),
 } as const;
 
 export const spacing = {

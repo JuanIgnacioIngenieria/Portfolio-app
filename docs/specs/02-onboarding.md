@@ -7,7 +7,7 @@
 | 2 | Visualiza tu portfolio | Sigue la evolución de tus inversiones en tiempo real. | Siguiente |
 | 3 | Tu información, siempre segura | Contamos con los más altos estándares de seguridad. | Comenzar |
 
-- Fondo: vídeo de cada pantalla (`diseno.md`); solo se reproduce el visible.
+- Fondo: un único vídeo compartido (`mobile/assets/videos/background.mp4`), solo se reproduce el visible.
 - Lista horizontal paginada (`FlatList`), sin librerías de carrusel.
 - Deslizar o pulsar el botón; los puntos siguen la página.
 - "Comenzar" va a login y no permite volver atrás.

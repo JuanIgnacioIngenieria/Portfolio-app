@@ -1,6 +1,6 @@
 # Plan · Fase 1: acceso y sesión
 
-**Punto actual:** T2.1
+**Punto actual:** T2.6
 
 ## Leyenda
 
@@ -26,11 +26,11 @@
 
 ## [ ] Bloque 2 · Onboarding — [spec](specs/02-onboarding.md)
 
-- [ ] T2.1 (USER) Poner los vídeos en mobile/assets/video/ (mientras, solo color bg)
-- [ ] T2.2 Componente VideoBackground y maquetar pantalla 1
-- [ ] T2.3 Componente común y pantallas 2 y 3
-- [ ] T2.4 Deslizamiento, puntos y botón
-- [ ] T2.5 Comenzar → login provisional
+- [x] T2.1 (USER) Poner el vídeo único en mobile/assets/videos/background.mp4
+- [x] T2.2 Componente VideoBackground y maquetar pantalla 1
+- [x] T2.3 Componente común y pantallas 2 y 3
+- [x] T2.4 Deslizamiento, puntos y botón
+- [x] T2.5 Comenzar → login provisional
 - [ ] T2.6 (USER) Validar en iPhone
 
 ## [ ] Bloque 3 · Registro y verificación — [spec](specs/03-registro.md)
