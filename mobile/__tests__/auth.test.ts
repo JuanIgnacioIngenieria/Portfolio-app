@@ -1,0 +1,219 @@
+import { ApiError, isUsernameAvailable, loginWithUsername } from '@/lib/api';
+import {
+  openRecoveryLink,
+  registerAccount,
+  resendEmailCode,
+  saveNewPassword,
+  sendRecoveryLink,
+  signIn,
+  verifyEmailCode,
+} from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
+
+jest.mock('expo-linking', () => ({
+  createURL: (path: string) => `exp://127.0.0.1:8081/--/${path}`,
+}));
+jest.mock('@/lib/api', () => ({
+  ...jest.requireActual('@/lib/api'),
+  isUsernameAvailable: jest.fn(),
+  loginWithUsername: jest.fn(),
+}));
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      exchangeCodeForSession: jest.fn(),
+      resend: jest.fn(),
+      resetPasswordForEmail: jest.fn(),
+      setSession: jest.fn(),
+      signInWithPassword: jest.fn(),
+      signOut: jest.fn(),
+      signUp: jest.fn(),
+      updateUser: jest.fn(),
+      verifyOtp: jest.fn(),
+    },
+  },
+}));
+
+const checkUsername = jest.mocked(isUsernameAvailable);
+const signUp = supabase.auth.signUp as jest.Mock;
+const verifyOtp = supabase.auth.verifyOtp as jest.Mock;
+const resend = supabase.auth.resend as jest.Mock;
+const signInWithPassword = supabase.auth.signInWithPassword as jest.Mock;
+const setSession = supabase.auth.setSession as jest.Mock;
+const resetPassword = supabase.auth.resetPasswordForEmail as jest.Mock;
+const exchangeCode = supabase.auth.exchangeCodeForSession as jest.Mock;
+const updateUser = supabase.auth.updateUser as jest.Mock;
+const signOut = supabase.auth.signOut as jest.Mock;
+const usernameLogin = jest.mocked(loginWithUsername);
+
+const registration = {
+  age: 30,
+  email: 'ana@example.com',
+  fullName: 'Ana Pérez',
+  password: 'secreta123',
+  username: 'ana',
+};
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  checkUsername.mockResolvedValue(true);
+});
+
+describe('registerAccount', () => {
+  it('sends the profile data with the sign up', async () => {
+    signUp.mockResolvedValue({ error: null });
+
+    expect(await registerAccount(registration)).toBeNull();
+    expect(signUp).toHaveBeenCalledWith({
+      email: 'ana@example.com',
+      password: 'secreta123',
+      options: { data: { age: 30, full_name: 'Ana Pérez', username: 'ana' } },
+    });
+  });
+
+  it('does not sign up when the username is taken', async () => {
+    checkUsername.mockResolvedValue(false);
+
+    expect(await registerAccount(registration)).toEqual({
+      fields: { username: expect.any(String) },
+    });
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
+  it('does not reveal that an email already has an account', async () => {
+    signUp.mockResolvedValue({ error: { code: 'user_already_exists', status: 422 } });
+    expect(await registerAccount(registration)).toBeNull();
+  });
+
+  it('shows generic errors without internal details', async () => {
+    signUp.mockResolvedValue({ error: { message: 'internal detail', status: 500 } });
+    const result = await registerAccount(registration);
+    expect(result?.form).toEqual(expect.any(String));
+    expect(result?.form).not.toContain('internal detail');
+
+    checkUsername.mockRejectedValue(new Error('network'));
+    expect(await registerAccount(registration)).toEqual({ form: expect.any(String) });
+  });
+});
+
+describe('email code', () => {
+  it('verifies a valid code', async () => {
+    verifyOtp.mockResolvedValue({ error: null });
+
+    expect(await verifyEmailCode('ana@example.com', '123456')).toBeNull();
+    expect(verifyOtp).toHaveBeenCalledWith({
+      email: 'ana@example.com',
+      token: '123456',
+      type: 'email',
+    });
+  });
+
+  it('reports wrong or expired codes', async () => {
+    verifyOtp.mockResolvedValue({ error: { code: 'otp_expired', status: 403 } });
+    expect(await verifyEmailCode('ana@example.com', '000000')).toContain('caducado');
+  });
+
+  it('reports the rate limit when resending', async () => {
+    resend.mockResolvedValue({ error: { status: 429 } });
+    expect(await resendEmailCode('ana@example.com')).toContain('Demasiados intentos');
+  });
+});
+
+describe('signIn', () => {
+  const credentialsError = { status: 'error', message: 'Usuario o contraseña incorrectos.' };
+
+  it('signs in with email directly in Supabase', async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+
+    expect(await signIn(' Ana@Example.com ', 'secreta123')).toEqual({ status: 'signed_in' });
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: 'ana@example.com',
+      password: 'secreta123',
+    });
+    expect(usernameLogin).not.toHaveBeenCalled();
+  });
+
+  it('signs in with username through the API', async () => {
+    usernameLogin.mockResolvedValue({ status: 'signed_in', accessToken: 'a', refreshToken: 'r' });
+    setSession.mockResolvedValue({ error: null });
+
+    expect(await signIn('Ana', 'secreta123')).toEqual({ status: 'signed_in' });
+    expect(setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
+    expect(signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('shows the same error for wrong email and username credentials', async () => {
+    signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials', status: 400 } });
+    usernameLogin.mockRejectedValue(new ApiError(401));
+
+    expect(await signIn('ana@example.com', 'x')).toEqual(credentialsError);
+    expect(await signIn('ana', 'x')).toEqual(credentialsError);
+  });
+
+  it('sends a new code to unverified accounts', async () => {
+    const unverified = { status: 'unverified' as const, email: 'ana@example.com' };
+    signInWithPassword.mockResolvedValue({ error: { code: 'email_not_confirmed', status: 400 } });
+    usernameLogin.mockResolvedValue(unverified);
+    resend.mockResolvedValue({ error: null });
+
+    expect(await signIn('ana@example.com', 'secreta123')).toEqual(unverified);
+    expect(await signIn('ana', 'secreta123')).toEqual(unverified);
+    expect(resend).toHaveBeenCalledTimes(2);
+  });
+
+  it('distinguishes rate limits and connection failures from wrong credentials', async () => {
+    usernameLogin.mockRejectedValueOnce(new ApiError(429));
+    expect(await signIn('ana', 'x')).toMatchObject({
+      message: expect.stringContaining('Demasiados intentos'),
+    });
+    usernameLogin.mockRejectedValueOnce(new Error('network'));
+    expect(await signIn('ana', 'x')).not.toEqual(credentialsError);
+  });
+
+  it('requires both fields', async () => {
+    expect((await signIn(' ', 'x')).status).toBe('error');
+    expect((await signIn('ana', '')).status).toBe('error');
+    expect(usernameLogin).not.toHaveBeenCalled();
+  });
+});
+
+describe('password recovery', () => {
+  it('requests the link with the address that opens the app', async () => {
+    resetPassword.mockResolvedValue({ error: null });
+
+    expect(await sendRecoveryLink(' Ana@Example.com ')).toBeNull();
+    expect(resetPassword).toHaveBeenCalledWith('ana@example.com', {
+      redirectTo: 'exp://127.0.0.1:8081/--/auth/reset',
+    });
+  });
+
+  it('answers the same when Supabase rejects the request', async () => {
+    resetPassword.mockResolvedValue({ error: { status: 429 } });
+    expect(await sendRecoveryLink('ana@example.com')).toBeNull();
+  });
+
+  it('reports invalid emails and connection failures', async () => {
+    expect(await sendRecoveryLink('ana')).toEqual(expect.any(String));
+    expect(resetPassword).not.toHaveBeenCalled();
+
+    resetPassword.mockResolvedValue({ error: { status: 0 } });
+    expect(await sendRecoveryLink('ana@example.com')).toEqual(expect.any(String));
+  });
+
+  it('detects expired links', async () => {
+    exchangeCode.mockResolvedValueOnce({ error: null });
+    expect(await openRecoveryLink('code')).toBe(true);
+    exchangeCode.mockResolvedValueOnce({ error: { status: 400 } });
+    expect(await openRecoveryLink('code')).toBe(false);
+  });
+
+  it('closes every session only after saving the password', async () => {
+    updateUser.mockResolvedValueOnce({ error: { code: 'same_password', status: 422 } });
+    expect(await saveNewPassword('secreta123')).toContain('distinta');
+    expect(signOut).not.toHaveBeenCalled();
+
+    updateUser.mockResolvedValueOnce({ error: null });
+    expect(await saveNewPassword('secreta456')).toBeNull();
+    expect(signOut).toHaveBeenCalledWith();
+  });
+});

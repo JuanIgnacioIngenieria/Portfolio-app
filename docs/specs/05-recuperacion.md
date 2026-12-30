@@ -7,7 +7,7 @@
 - Misma respuesta exista o no la cuenta.
 - El enlace se abre en el mismo iPhone (PKCE); `exchangeCodeForSession` y pantalla de nueva contraseña.
 - Nueva contraseña (sin mock: proponer y pedir OK): mismo estilo; dos campos con las reglas del registro y "Guardar". Después, cerrar sesión e ir a login.
-- Añadir `exp://**` a las Redirect URLs de Supabase solo en desarrollo.
+- Añadir `exps://**` a las Redirect URLs de Supabase solo en desarrollo. El túnel usa HTTPS (`exps`) y Supabase rechaza las URLs con IP: iniciar con `npx expo start --tunnel`.
 
 ## Hecho cuando
 - El enlace abre la app y la contraseña nueva funciona

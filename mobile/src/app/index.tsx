@@ -9,11 +9,7 @@ import {
 } from 'react-native';
 
 import { OnboardingSlide } from '@/components/OnboardingSlide';
-import { VideoBackground } from '@/components/VideoBackground';
 import { onboardingSlides } from '@/lib/onboarding';
-import { colors } from '@/theme';
-
-const backgroundVideo = require('@/assets/videos/background.mp4');
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -38,7 +34,6 @@ export default function OnboardingScreen() {
 
   return (
     <View style={styles.screen}>
-      <VideoBackground source={backgroundVideo} />
       <FlatList
         ref={listRef}
         data={onboardingSlides}
@@ -56,7 +51,6 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: colors.bg,
     flex: 1,
   },
   list: {

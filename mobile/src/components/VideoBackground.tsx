@@ -1,45 +1,39 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme';
+const backgroundVideo = require('@/assets/videos/background.mp4');
 
 type VideoBackgroundProps = {
-  source?: number | null;
-  style?: StyleProp<ViewStyle>;
+  onReady: () => void;
 };
 
-export function VideoBackground({ source = null, style }: VideoBackgroundProps) {
-  const player = useVideoPlayer(source, (videoPlayer) => {
+export function VideoBackground({ onReady }: VideoBackgroundProps) {
+  const player = useVideoPlayer(backgroundVideo, (videoPlayer) => {
     videoPlayer.loop = true;
     videoPlayer.muted = true;
     videoPlayer.play();
   });
 
-  if (source === null) {
-    return <View style={[styles.container, styles.fallback, style]} />;
-  }
+  // iOS pauses the video in the background and does not resume it.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        player.play();
+      }
+    });
+    return () => subscription.remove();
+  }, [player]);
 
   return (
-    <View pointerEvents="none" style={[styles.container, style]}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <VideoView
-        player={player}
         contentFit="cover"
         nativeControls={false}
+        onFirstFrameRender={onReady}
+        player={player}
         style={StyleSheet.absoluteFill}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  fallback: {
-    backgroundColor: colors.bg,
-  },
-});

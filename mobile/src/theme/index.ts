@@ -29,10 +29,17 @@ export const typography = {
   buttonFont: 'PoppinsBold',
   titleFont: 'PoppinsExtraBold',
   onboardingTitle: s(28),
-  accessTitle: s(34),
+  accessTitle: s(30),
+  compactTitle: s(32),
   onboardingSubtitle: s(18),
-  accessSubtitle: s(16),
+  accessSubtitle: s(15),
+  compactSubtitle: s(14),
+  field: s(14),
+  fieldError: s(12),
   button: s(18),
+  secondaryButton: s(15),
+  link: s(16),
+  forgotLink: s(13),
   onboardingButton: s(22),
 } as const;
 
@@ -45,7 +52,7 @@ export const radii = {
 } as const;
 
 export const spacing = {
-  cardMargin: s(16),
+  cardMargin: s(14),
   cardPadding: s(18),
   fieldGap: s(12),
   onboardingButtonMargin: s(20),

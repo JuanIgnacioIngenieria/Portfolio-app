@@ -28,7 +28,7 @@ Onboarding y pantallas de acceso usan de fondo un vídeo que entrega el usuario.
 - `expo-video`, a pantalla completa (`cover`), en bucle, sin sonido ni controles.
 - Mientras carga o si falla: color `bg`.
 - Archivo único en `mobile/assets/videos/background.mp4`, reutilizado como fondo de onboarding y acceso.
-- Un solo componente `VideoBackground`. Sin el archivo, usa solo `bg`.
+- Un solo `VideoBackground` en `_layout.tsx`, detrás de todas las pantallas: precargado con la pantalla de inicio, no se reinicia al navegar y se quita al entrar en el portfolio. Las pantallas de acceso son transparentes y cambian con fundido.
 
 ## Tipografía
 
@@ -36,11 +36,11 @@ Poppins: `Poppins-ExtraBold.ttf` para títulos, `Poppins-Medium.ttf` para textos
 
 ## Acceso (login, registro, recuperar, verificar)
 
-- Tarjeta: margen lateral 16, radio 34, padding 18, centrada sobre el vídeo.
-- Título 34; subtítulo 16, centrado.
+- Tarjeta: margen lateral 14, radio 34, padding 18, centrada sobre el vídeo.
+- Título 30 (registro 32); subtítulo 15 (interlineado 23), en registro 14 (interlineado 21), centrado; texto de campo 14; error 12 en coral. Medidos en el mock de registro con Poppins.
 - Campo: alto 48 (registro 38), radio 16, separación 12 (registro 8), icono 24 a la izquierda, ojo a la derecha.
 - Botón principal: alto 50, radio 16, texto 18 en blanco + flecha.
-- Botones dobles (Regístrate/Crear cuenta y Google): mitad de ancho cada uno.
+- Botones dobles (Regístrate/Crear cuenta y Google): mitad de ancho cada uno, separación 6; en registro, alto 60 y sin flecha.
 
 ## Onboarding
 
