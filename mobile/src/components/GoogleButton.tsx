@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -15,7 +14,6 @@ type GoogleButtonProps = {
 };
 
 export function GoogleButton({ disabled, intent, onError }: GoogleButtonProps) {
-  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handlePress = async () => {
@@ -26,8 +24,6 @@ export function GoogleButton({ disabled, intent, onError }: GoogleButtonProps) {
 
     if (result.status === 'error') {
       onError(result.message);
-    } else if (result.status === 'signed_in') {
-      router.replace('/portfolio');
     }
   };
 

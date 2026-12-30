@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
+import { getAccessToken, sendUnauthorized } from '../middleware/auth.js';
 import { sendError } from '../middleware/errors.js';
 import type { GoogleLoginResult } from '../services/google.js';
 import type { LoginResult } from '../services/login.js';
@@ -63,11 +64,11 @@ export function createAuthRouter({
   });
 
   router.post('/google-login', createLimiter(20, 60_000), async (request, response) => {
-    const accessToken = request.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
+    const accessToken = getAccessToken(request);
     const result = accessToken ? await checkGoogleLogin(accessToken) : 'invalid_token';
 
     if (result === 'invalid_token') {
-      sendError(response, 401, 'UNAUTHORIZED', 'Inicia sesión de nuevo.');
+      sendUnauthorized(response);
       return;
     }
     response.json({ registered: result === 'registered' });

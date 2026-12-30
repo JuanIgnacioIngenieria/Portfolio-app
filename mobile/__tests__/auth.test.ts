@@ -11,7 +11,7 @@ import {
   signIn,
   verifyEmailCode,
 } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { clearPendingSession, pendingAuth, supabase } from '@/lib/supabase';
 
 jest.mock('expo-linking', () => ({
   createURL: (path: string) => `exp://127.0.0.1:8081/--/${path}`,
@@ -24,17 +24,21 @@ jest.mock('@/lib/api', () => ({
   loginWithUsername: jest.fn(),
 }));
 jest.mock('@/lib/supabase', () => ({
+  clearPendingSession: jest.fn(),
+  pendingAuth: {
+    exchangeCodeForSession: jest.fn(),
+    resetPasswordForEmail: jest.fn(),
+    signInWithOAuth: jest.fn(),
+    signOut: jest.fn(),
+    updateUser: jest.fn(),
+  },
   supabase: {
     auth: {
-      exchangeCodeForSession: jest.fn(),
       resend: jest.fn(),
-      resetPasswordForEmail: jest.fn(),
       setSession: jest.fn(),
-      signInWithOAuth: jest.fn(),
       signInWithPassword: jest.fn(),
       signOut: jest.fn(),
       signUp: jest.fn(),
-      updateUser: jest.fn(),
       verifyOtp: jest.fn(),
     },
   },
@@ -45,13 +49,14 @@ const signUp = supabase.auth.signUp as jest.Mock;
 const verifyOtp = supabase.auth.verifyOtp as jest.Mock;
 const resend = supabase.auth.resend as jest.Mock;
 const signInWithPassword = supabase.auth.signInWithPassword as jest.Mock;
-const signInWithOAuth = supabase.auth.signInWithOAuth as jest.Mock;
+const signInWithOAuth = pendingAuth.signInWithOAuth as jest.Mock;
 const openBrowser = openAuthSessionAsync as jest.Mock;
 const setSession = supabase.auth.setSession as jest.Mock;
-const resetPassword = supabase.auth.resetPasswordForEmail as jest.Mock;
-const exchangeCode = supabase.auth.exchangeCodeForSession as jest.Mock;
-const updateUser = supabase.auth.updateUser as jest.Mock;
+const resetPassword = pendingAuth.resetPasswordForEmail as jest.Mock;
+const exchangeCode = pendingAuth.exchangeCodeForSession as jest.Mock;
+const updateUser = pendingAuth.updateUser as jest.Mock;
 const signOut = supabase.auth.signOut as jest.Mock;
+const pendingSignOut = pendingAuth.signOut as jest.Mock;
 const confirmGoogle = jest.mocked(confirmGoogleLogin);
 const usernameLogin = jest.mocked(loginWithUsername);
 
@@ -212,33 +217,37 @@ describe('password recovery', () => {
   it('detects expired links', async () => {
     exchangeCode.mockResolvedValueOnce({ error: null });
     expect(await openRecoveryLink('code')).toBe(true);
+    expect(signOut).toHaveBeenCalledTimes(1);
     exchangeCode.mockResolvedValueOnce({ error: { status: 400 } });
     expect(await openRecoveryLink('code')).toBe(false);
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 
   it('closes every session only after saving the password', async () => {
     updateUser.mockResolvedValueOnce({ error: { code: 'same_password', status: 422 } });
     expect(await saveNewPassword('secreta123')).toContain('distinta');
-    expect(signOut).not.toHaveBeenCalled();
+    expect(pendingSignOut).not.toHaveBeenCalled();
 
     updateUser.mockResolvedValueOnce({ error: null });
     expect(await saveNewPassword('secreta456')).toBeNull();
-    expect(signOut).toHaveBeenCalledWith();
+    expect(pendingSignOut).toHaveBeenCalledWith();
   });
 });
 
 describe('continueWithGoogle', () => {
   const redirectTo = 'exp://127.0.0.1:8081/--/auth/callback';
+  const session = { access_token: 'token', refresh_token: 'refresh' };
   const returnWith = (query: string) =>
     openBrowser.mockResolvedValue({ type: 'success', url: `${redirectTo}?${query}` });
 
   beforeEach(() => {
+    setSession.mockResolvedValue({ error: null });
     signInWithOAuth.mockResolvedValue({ data: { url: 'https://auth.example' }, error: null });
   });
 
   it('exchanges the returned code for a session', async () => {
     returnWith('code=abc');
-    exchangeCode.mockResolvedValue({ error: null });
+    exchangeCode.mockResolvedValue({ data: { session }, error: null });
 
     expect(await continueWithGoogle('register')).toEqual({ status: 'signed_in' });
     expect(signInWithOAuth).toHaveBeenCalledWith({
@@ -248,6 +257,8 @@ describe('continueWithGoogle', () => {
     expect(openBrowser).toHaveBeenCalledWith('https://auth.example', redirectTo);
     expect(exchangeCode).toHaveBeenCalledWith('abc');
     expect(confirmGoogle).not.toHaveBeenCalled();
+    expect(setSession).toHaveBeenCalledWith(session);
+    expect(clearPendingSession).toHaveBeenCalled();
   });
 
   it('stays silent when the user cancels', async () => {
@@ -280,7 +291,7 @@ describe('continueWithGoogle', () => {
     beforeEach(() => {
       returnWith('code=abc');
       exchangeCode.mockResolvedValue({
-        data: { session: { access_token: 'token' } },
+        data: { session },
         error: null,
       });
     });
@@ -289,7 +300,7 @@ describe('continueWithGoogle', () => {
       confirmGoogle.mockResolvedValue(true);
       expect(await continueWithGoogle('login')).toEqual({ status: 'signed_in' });
       expect(confirmGoogle).toHaveBeenCalledWith('token');
-      expect(signOut).not.toHaveBeenCalled();
+      expect(pendingSignOut).not.toHaveBeenCalled();
     });
 
     it('rejects unknown accounts and leaves no session', async () => {
@@ -297,13 +308,15 @@ describe('continueWithGoogle', () => {
       expect(await continueWithGoogle('login')).toMatchObject({
         message: expect.stringContaining('No se ha encontrado ningún usuario'),
       });
-      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(pendingSignOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(setSession).not.toHaveBeenCalled();
     });
 
     it('leaves no session when the check fails', async () => {
       confirmGoogle.mockRejectedValue(new ApiError(500));
       expect((await continueWithGoogle('login')).status).toBe('error');
-      expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(pendingSignOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(setSession).not.toHaveBeenCalled();
     });
   });
 });

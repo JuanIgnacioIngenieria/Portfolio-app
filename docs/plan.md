@@ -1,6 +1,6 @@
 # Plan · Fase 1: acceso y sesión
 
-**Punto actual:** T6.5
+**Punto actual:** T7.6
 
 ## Leyenda
 
@@ -66,21 +66,21 @@
 - [x] T5.5 Guardar contraseña
 - [x] T5.6 (USER) Probar el ciclo completo
 
-## [~] Bloque 6 · Google — [spec](specs/06-google.md)
+## [x] Bloque 6 · Google — [spec](specs/06-google.md)
 
 - [x] T6.1 (USER) Crear cliente OAuth y activarlo en Supabase
 - [x] T6.2 Flujo OAuth y vuelta a la app
-- [?] T6.3 Cancelación, errores y login sin cuenta (falta T6.5)
-- [?] T6.4 Comprobar perfil y duplicados (perfil de Google correcto; falta entrar con Google en una cuenta con contraseña)
-- [~] T6.5 (USER) Probar en iPhone
+- [x] T6.3 Cancelación, errores y login sin cuenta
+- [x] T6.4 Comprobar perfil y duplicados
+- [x] T6.5 (USER) Probar en iPhone
 
-## [ ] Bloque 7 · Sesión — [spec](specs/07-sesion.md)
+## [~] Bloque 7 · Sesión — [spec](specs/07-sesion.md)
 
 - [?] T7.1 Almacenamiento cifrado (adelantada: el enlace de recuperación la necesita; falta T7.6)
-- [ ] T7.2 Proveedor de sesión y carga
-- [ ] T7.3 Rutas según sesión
-- [ ] T7.4 Refresco y sesión caducada
-- [ ] T7.5 Middleware JWT y /me con tests
+- [?] T7.2 Proveedor de sesión y carga (falta T7.6)
+- [?] T7.3 Rutas según sesión (falta T7.6)
+- [?] T7.4 Refresco y sesión caducada (falta T7.6)
+- [?] T7.5 Middleware JWT y /me con tests (falta T7.6)
 - [ ] T7.6 (USER) Probar cerrar y abrir
 
 ## [ ] Bloque 8 · Portfolio vacío — [spec](specs/08-portfolio-vacio.md)

@@ -1,10 +1,11 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, SplashScreen, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { DarkTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { VideoBackground } from '@/components/VideoBackground';
+import { useSession } from '@/lib/session';
 import { colors } from '@/theme';
 
 const VIDEO_TIMEOUT_MS = 3000;
@@ -18,14 +19,14 @@ const transparentTheme = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const pathname = usePathname();
+  const isSignedIn = useSession();
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [fontsLoaded, fontsError] = useFonts({
     PoppinsBold: require('@/assets/fonts/Poppins-Bold.ttf'),
     PoppinsExtraBold: require('@/assets/fonts/Poppins-ExtraBold.ttf'),
     PoppinsMedium: require('@/assets/fonts/Poppins-Medium.ttf'),
   });
-  const areFontsReady = fontsLoaded || fontsError !== null;
+  const isAppReady = (fontsLoaded || fontsError !== null) && isSignedIn !== undefined;
 
   // Without the video the app still opens, over the plain background color.
   useEffect(() => {
@@ -34,18 +35,30 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (areFontsReady && isVideoReady) {
+    if (isAppReady && (isSignedIn || isVideoReady)) {
       SplashScreen.hide();
     }
-  }, [areFontsReady, isVideoReady]);
+  }, [isAppReady, isSignedIn, isVideoReady]);
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      {pathname !== '/portfolio' && <VideoBackground onReady={() => setIsVideoReady(true)} />}
-      {areFontsReady && (
+      {!isSignedIn && <VideoBackground onReady={() => setIsVideoReady(true)} />}
+      {isAppReady && (
         <ThemeProvider value={transparentTheme}>
-          <Stack screenOptions={{ animation: 'fade', headerShown: false }} />
+          <Stack screenOptions={{ animation: 'fade', headerShown: false }}>
+            <Stack.Protected guard={!isSignedIn} redirectTo="portfolio">
+              <Stack.Screen name="index" />
+              <Stack.Screen name="login" />
+              <Stack.Screen name="register" />
+              <Stack.Screen name="verify" />
+              <Stack.Screen name="recover" />
+            </Stack.Protected>
+            <Stack.Protected guard={isSignedIn} redirectTo="index">
+              <Stack.Screen name="portfolio" />
+            </Stack.Protected>
+            <Stack.Screen name="auth/reset" />
+          </Stack>
         </ThemeProvider>
       )}
     </View>

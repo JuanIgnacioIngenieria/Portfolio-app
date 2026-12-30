@@ -28,8 +28,6 @@ export default function LoginScreen() {
       setError(result.message);
     } else if (result.status === 'unverified') {
       router.push({ pathname: '/verify', params: { email: result.email } });
-    } else {
-      router.replace('/portfolio');
     }
   };
 

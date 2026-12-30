@@ -38,12 +38,7 @@ export default function VerifyScreen() {
     setError(null);
     const message = await verifyEmailCode(email, code);
     setIsBusy(false);
-    if (message) {
-      setError(message);
-      return;
-    }
-    router.dismissAll();
-    router.replace('/portfolio');
+    setError(message);
   };
 
   const handleResend = async () => {

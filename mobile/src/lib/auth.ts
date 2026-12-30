@@ -8,7 +8,7 @@ import {
   loginWithUsername,
 } from '@/lib/api';
 import { emailSchema, type Registration, type RegistrationErrors } from '@/lib/registration';
-import { supabase } from '@/lib/supabase';
+import { clearPendingSession, pendingAuth, supabase } from '@/lib/supabase';
 
 const GENERIC_ERROR = 'No hemos podido completar la operación. Inténtalo de nuevo.';
 const RATE_LIMIT_ERROR = 'Demasiados intentos. Espera un momento y vuelve a probar.';
@@ -144,7 +144,7 @@ async function isExistingAccount(accessToken: string) {
     return isRegistered;
   } finally {
     if (!isRegistered) {
-      await supabase.auth.signOut({ scope: 'local' });
+      await pendingAuth.signOut({ scope: 'local' });
     }
   }
 }
@@ -154,7 +154,7 @@ export async function continueWithGoogle(intent: 'login' | 'register'): Promise<
   const failure: GoogleResult = { status: 'error', message: GENERIC_ERROR };
   try {
     const redirectTo = Linking.createURL('auth/callback');
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await pendingAuth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo, skipBrowserRedirect: true },
     });
@@ -174,14 +174,17 @@ export async function continueWithGoogle(intent: 'login' | 'register'): Promise<
     if (!code) {
       return failure;
     }
-    const exchange = await supabase.auth.exchangeCodeForSession(code);
+    const exchange = await pendingAuth.exchangeCodeForSession(code);
     if (exchange.error) {
       return failure;
     }
-    if (intent === 'login' && !(await isExistingAccount(exchange.data.session.access_token))) {
+    const { session } = exchange.data;
+    if (intent === 'login' && !(await isExistingAccount(session.access_token))) {
       return { status: 'error', message: NO_GOOGLE_ACCOUNT_ERROR };
     }
-    return { status: 'signed_in' };
+    const { error: sessionError } = await supabase.auth.setSession(session);
+    await clearPendingSession();
+    return sessionError ? failure : { status: 'signed_in' };
   } catch {
     return failure;
   }
@@ -194,7 +197,7 @@ export async function sendRecoveryLink(rawEmail: string) {
     return 'Introduce un correo válido.';
   }
   try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+    const { error } = await pendingAuth.resetPasswordForEmail(email.data, {
       redirectTo: Linking.createURL('auth/reset'),
     });
     // Some errors only happen for existing accounts, so only connection failures are shown.
@@ -204,11 +207,18 @@ export async function sendRecoveryLink(rawEmail: string) {
   }
 }
 
-/** Opens the temporary session of a recovery link. Returns false if the link is not valid. */
+/**
+ * Opens the temporary session of a recovery link, which replaces any other on this device.
+ * Returns false if the link is not valid.
+ */
 export async function openRecoveryLink(code: string) {
   try {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    return !error;
+    const { error } = await pendingAuth.exchangeCodeForSession(code);
+    if (error) {
+      return false;
+    }
+    await supabase.auth.signOut({ scope: 'local' });
+    return true;
   } catch {
     return false;
   }
@@ -217,7 +227,7 @@ export async function openRecoveryLink(code: string) {
 /** Saves the password and closes every session. Returns null, or the message to show. */
 export async function saveNewPassword(password: string) {
   try {
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await pendingAuth.updateUser({ password });
     if (error?.code === 'same_password') {
       return 'Elige una contraseña distinta de la anterior.';
     }
@@ -227,7 +237,7 @@ export async function saveNewPassword(password: string) {
     if (error) {
       return toMessage(error);
     }
-    await supabase.auth.signOut();
+    await pendingAuth.signOut();
     return null;
   } catch {
     return GENERIC_ERROR;
